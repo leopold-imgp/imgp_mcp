@@ -1,0 +1,358 @@
+version: "1"
+pages:
+
+  - id: business-development
+    title: Business Development
+    href: /business-development
+    entries:
+      - title: Firm AUM by Year
+        endpoint: GET /api/bd/aum
+        query: bd_summary/aum.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Annual AUM + net flows by year; universe aggregate or per-firm
+
+      - title: Net Flows (Quarterly)
+        endpoint: GET /api/bd/flows-quarterly
+        query: bd_summary/flows_quarterly.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Trailing 20 quarters of net flows; quarter-end month (3/6/9/12) only
+
+      - title: By Region
+        endpoint: GET /api/bd/by-region
+        query: bd_summary/by_region.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Latest-snapshot AUM and account count by geographic domicile
+
+      - title: By Client Type
+        endpoint: GET /api/bd/by-client-type
+        query: bd_summary/by_client_type.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Latest-snapshot AUM and account count by client category
+
+      - title: By Vehicle Type
+        endpoint: GET /api/bd/by-vehicle
+        query: bd_summary/by_vehicle.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Latest-snapshot AUM by investment vehicle (separate, commingled, MF retail, MF inst.)
+
+      - title: By Account Size
+        endpoint: GET /api/bd/by-size
+        query: bd_summary/by_size.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Latest-snapshot AUM and accounts by mandate size bucket with universe totals
+
+      - title: By Strategy (Product)
+        endpoint: GET /api/bd/by-strategy
+        query: bd_summary/by_strategy.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Most recent AUM per active product/strategy across all or one firm
+
+  - id: firm-universe
+    title: Firm Universe
+    href: /firm-overview
+    entries:
+      - title: Firm List
+        endpoint: GET /api/firm-universe
+        query: firm_universe/firm_evestment.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Full eVestment firm list with AUM, region, mandate type, and null imdb fields
+
+      - title: AUM Filter Bounds
+        endpoint: GET /api/firm-universe/filters
+        query: firm_universe/aum_filter.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: AUM percentile bounds (min/max/p25/p75) used by the AUM range filter slider
+
+      - title: Available Years
+        endpoint: GET /api/firm-universe/filters
+        query: firm_universe/calendar_year.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: List of calendar years that have AUM data, used to populate the year filter
+
+  - id: firm-profile
+    title: Firm Profile
+    href: /firm-overview
+    entries:
+      - title: Firm Detail
+        endpoint: GET /api/firm-profile/{firm_id}/detail
+        query: firm_profile/detail.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Contact info, address, firm type, and last eVestment refresh date for one firm
+
+      - title: Firm Narratives
+        endpoint: GET /api/firm-profile/{firm_id}/narratives
+        query: firm_profile/narratives.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: eVestment long-form narrative text blocks (overview, philosophy, process, etc.)
+
+      - title: Characteristics
+        endpoint: GET /api/firm-profile/{firm_id}/characteristics
+        query: firm_profile/characteristics.sql
+        db: imdb
+        cache_tier: B
+        status: deferred
+        description: Analyst-entered firm characteristics from imdb (deferred until imdb connected)
+
+      - title: Financials
+        endpoint: GET /api/firm-profile/{firm_id}/financials
+        query: firm_profile/financials.sql
+        db: imdb
+        cache_tier: B
+        status: deferred
+        description: Firm financial data from imdb (deferred until imdb connected)
+
+  - id: aum-flows
+    title: AUM & Flows
+    href: /firm-overview
+    entries:
+      - title: Annual AUM + Flows
+        endpoint: GET /api/aum-flows/{firm_id}/aum
+        query: aum_flows/firm_aum.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Annual AUM time series with YoY comparison (LAG PARTITION BY firmid) and 5yr cumulative flows
+
+      - title: Quarterly Net Flows
+        endpoint: GET /api/aum-flows/{firm_id}/flows-quarterly
+        query: aum_flows/flows_quarterly.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Trailing 20 quarters of net flows per firm using MAKE_DATE for consistent first-of-month dating
+
+      - title: AUM by Mandate Type (Multi-year)
+        endpoint: GET /api/aum-flows/{firm_id}/aum-by-mandate
+        query: aum_flows/aum_by_mandate.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: 10-year AUM breakdown by normalized mandate group using canonical ILIKE CASE block
+
+  - id: asset-breakdown
+    title: Asset Breakdown
+    href: /firm-overview
+    entries:
+      - title: Mandate Type & Vehicle Split
+        endpoint: GET /api/breakdown/{firm_id}/mandate-type
+        query: breakdown/mandate_type_breakdown.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Latest-snapshot AUM split by mandate type and vehicle sub-type (merged single query)
+
+      - title: By Geographic Region
+        endpoint: GET /api/breakdown/{firm_id}/domicile
+        query: breakdown/domicile.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Latest-snapshot AUM by investor domicile / geographic region
+
+      - title: By Client Type
+        endpoint: GET /api/breakdown/{firm_id}/client-type
+        query: breakdown/client_type.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Latest-snapshot AUM by client category (pension, insurance, sovereign wealth, etc.)
+
+      - title: By Mandate Size
+        endpoint: GET /api/breakdown/{firm_id}/mandate-size
+        query: breakdown/mandate_size.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Latest-snapshot AUM by mandate size bucket (< $1M through > $500M)
+
+      - title: By Asset Class
+        endpoint: GET /api/breakdown/{firm_id}/asset-class
+        query: breakdown/asset_class.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Latest-snapshot AUM by asset class via view pass-through
+
+  - id: products
+    title: Products
+    href: /firm-overview
+    entries:
+      - title: Product Catalog
+        endpoint: GET /api/products/{firm_id}/catalog
+        query: products/catalog.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Full product list with benchmark universe, status, inception date, and asset class
+
+      - title: AUM by Product (Latest)
+        endpoint: GET /api/products/{firm_id}/aum-by-product
+        query: products/aum_by_product.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Latest AUM and flows per product for the product AUM snapshot table
+
+      - title: AUM History by Product
+        endpoint: GET /api/products/{firm_id}/aum-history
+        query: products/aum_history.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Multi-year AUM per product in USD only, used for the stacked area / bar chart
+
+      - title: Flows by Product
+        endpoint: GET /api/products/{firm_id}/flows
+        query: products/flows.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: 5-year rolling net flows per product for the product flows waterfall chart
+
+      - title: Peer Analysis
+        endpoint: GET /api/products/{firm_id}/peer-analysis
+        query: products/peer_analysis.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: 3-year comparison table with actual year labels derived from max available year
+
+      - title: Strategy Narratives
+        endpoint: GET /api/products/{firm_id}/narratives
+        query: products/narratives.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: eVestment long-form narrative text for each product/strategy
+
+      - title: Team Roster (by Product)
+        endpoint: GET /api/products/{firm_id}/professionals
+        query: products/professionals.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Investment professionals assigned to each product (shared with People router)
+
+      - title: Performance & Rankings
+        endpoint: GET /api/products/{firm_id}/performance
+        query: products/performance.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Performance returns and peer rankings from the perf_and_ranks view
+
+  - id: people
+    title: People
+    href: /firm-overview
+    entries:
+      - title: Leadership
+        endpoint: GET /api/people/{firm_id}/leadership
+        query: people/leadership.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Top executives with bio, equity ownership flag, and tenure start date
+
+      - title: Career Experience
+        endpoint: GET /api/people/{firm_id}/experience
+        query: people/experience.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Full career timelines per professional (ported as-is from Experience_Top.sql)
+
+      - title: Equity Owners
+        endpoint: GET /api/people/{firm_id}/equity-owners
+        query: people/equity_owners.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: All professionals with equity ownership, role, and ownership percentage
+
+      - title: Headcount & Turnover
+        endpoint: GET /api/people/{firm_id}/headcount
+        query: people/headcount_evestment.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Headcount by role and turnover rate (merged eVestment file; imdb headcount deferred)
+
+  - id: ownership
+    title: Ownership
+    href: /firm-overview
+    entries:
+      - title: Current Ownership
+        endpoint: GET /api/ownership/{firm_id}/current
+        query: ownership/current.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Current ownership structure with owner names, percentages, and null imdb fields
+
+      - title: Ownership History
+        endpoint: GET /api/ownership/{firm_id}/history
+        query: ownership/history.sql
+        db: eVestment
+        cache_tier: A
+        status: active
+        description: Historical ownership snapshots showing how the cap table evolved over time
+
+  - id: research
+    title: Research & Scores
+    href: /firm-overview
+    entries:
+      - title: Scorecard (Wide)
+        endpoint: GET /api/research/{firm_id}/scores
+        query: research/scores_wide.sql
+        db: imdb
+        cache_tier: B
+        status: deferred
+        description: Wide-format scorecard used for radar chart (one column per dimension)
+
+      - title: Scorecard (Detail)
+        endpoint: GET /api/research/{firm_id}/scores-detail
+        query: research/scores_detail.sql
+        db: imdb
+        cache_tier: B
+        status: deferred
+        description: One row per score dimension with label, score, and analyst comment
+
+      - title: Research Steps
+        endpoint: GET /api/research/{firm_id}/steps
+        query: research/steps.sql
+        db: imdb
+        cache_tier: B
+        status: deferred
+        description: Research process step history (site visits, calls, reports) with dates
+
+      - title: Contact Log
+        endpoint: GET /api/research/{firm_id}/contacts
+        query: research/contacts.sql
+        db: imdb
+        cache_tier: B
+        status: deferred
+        description: Meeting and contact log with analyst, date, and meeting type
