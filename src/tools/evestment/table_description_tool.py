@@ -1,14 +1,12 @@
 import os
-from mcp.server.fastmcp import FastMCP
+from pathlib import Path
 
-BASE_PATH = "/docs/evestment/tables_description"
-
-evestment_docs = FastMCP("EvestmentDocs")
+BASE_PATH = Path() / "docs/evestment/table_description/curated"
 
 
 def list_documents() -> str:
     """Returns a list of all available table description documents."""
-    return "\n".join(os.listdir(BASE_PATH))
+    return f"List of files with table descriptions: {os.listdir(BASE_PATH)}"
 
 
 def get_document_content(filename: str) -> str:
