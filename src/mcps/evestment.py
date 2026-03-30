@@ -8,7 +8,8 @@ mcp = FastMCP("EvestmentDocs")
 @mcp.resource("docs://docs/evestment/tables_description")
 def list_documents() -> str:
     """Returns a list of all available table description documents."""
-    return table_description_tool.list_documents()
+    file_names = table_description_tool.list_documents()
+    return f"List of files with table descriptions: {file_names}"
 
 
 @mcp.tool

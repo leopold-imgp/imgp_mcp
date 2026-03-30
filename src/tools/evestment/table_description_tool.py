@@ -6,7 +6,7 @@ BASE_PATH = Path() / "docs/evestment/table_description/curated"
 
 def list_documents() -> str:
     """Returns a list of all available table description documents."""
-    return f"List of files with table descriptions: {os.listdir(BASE_PATH)}"
+    return os.listdir(BASE_PATH)
 
 
 def get_document_content(filename: str) -> str:
