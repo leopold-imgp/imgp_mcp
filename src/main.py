@@ -23,9 +23,10 @@ middleware = [
 
 
 routes = [evestment_router.router]
-fast_api_app = FastAPI(middleware=middleware)
-fast_api_app.include_router(evestment_router.router)
+fast_api_app = FastAPI(middleware=middleware, routes=routes)
+mcp = FastMCP.from_fastapi(fast_api_app)
+
 # fast_api_app.mount("/mcp", http_app)
 
-# if __name__ == "__main__":
-#     mcp.run(transport="http", host="127.0.0.1", port=8000)
+if __name__ == "__main__":
+    mcp.run(transport="http", host="127.0.0.1", port=8000)
